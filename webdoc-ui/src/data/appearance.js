@@ -37,6 +37,7 @@ export const defaultAppearance = {
     ctaLabelVi: '',
     ctaLabels: {},
     ctaUrl: '',
+    ctaOpenInSameTab: false,
   },
   footer: {
     show: true,
@@ -152,7 +153,15 @@ function normalizeNavLink(raw) {
     : []
   const labels = withLegacy(readLabelMap(raw.labels), label, labelVi)
   if (!label && !labelVi && Object.keys(labels).length === 0 && !href && links.length === 0) return null
-  return { label, labelVi, labels, href, links }
+  return {
+    label,
+    labelVi,
+    labels,
+    href,
+    openInSameTab: readBoolean(raw, 'openInSameTab', false),
+    visible: readBoolean(raw, 'visible', true),
+    links,
+  }
 }
 
 function normalizePage(raw) {
@@ -232,6 +241,11 @@ export function mergeAppearance(remote) {
         readString(source.header, 'ctaLabelVi', headerDefaults.ctaLabelVi),
       ),
       ctaUrl: readString(source.header, 'ctaUrl', headerDefaults.ctaUrl),
+      ctaOpenInSameTab: readBoolean(
+        source.header,
+        'ctaOpenInSameTab',
+        headerDefaults.ctaOpenInSameTab,
+      ),
     },
     theme: {
       default:

@@ -45,6 +45,7 @@ test('normalizeAppearance fills defaults for partial and malformed documents', (
   assert.equal(normalized.header.showSearch, false);
   assert.equal(normalized.footer.show, false);
   assert.equal(normalized.header.ctaUrl, '');
+  assert.equal(normalized.header.ctaOpenInSameTab, false);
 
   const disabledNav = normalizeAppearance({
     header: { showNavigation: false },
@@ -85,7 +86,17 @@ test('navigation, footer links and pages are normalized and invalid entries drop
       labelVi: 'Tài nguyên',
       labels: { en: 'Resources', vi: 'Tài nguyên' },
       href: '/resources',
-      links: [{ label: 'Guides', labelVi: 'Hướng dẫn', labels: { en: 'Guides', vi: 'Hướng dẫn' }, href: '/guides', links: [] }],
+      openInSameTab: false,
+      visible: true,
+      links: [{
+        label: 'Guides',
+        labelVi: 'Hướng dẫn',
+        labels: { en: 'Guides', vi: 'Hướng dẫn' },
+        href: '/guides',
+        openInSameTab: false,
+        visible: true,
+        links: [],
+      }],
     },
   ]);
   assert.deepEqual(normalized.pages, [
@@ -118,6 +129,8 @@ test('nested navigation children survive normalization and payload', () => {
 
   const assign = normalized.navigation[0].links[0].links[0].links[0];
   assert.equal(assign.href, '/assign');
+  assert.equal(assign.openInSameTab, false);
+  assert.equal(assign.visible, true);
   assert.deepEqual(assign.links, []);
 
   const payload = buildAppearancePayload(normalized);
@@ -146,6 +159,7 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
       ctaLabel: ' Contact ',
       ctaLabelVi: ' Liên hệ ',
       ctaUrl: ' /contact ',
+      ctaOpenInSameTab: true,
     },
     footer: {
       show: true,
@@ -160,6 +174,8 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
         label: ' Resources ',
         labelVi: ' Tài nguyên ',
         href: ' /resources ',
+        openInSameTab: true,
+        visible: false,
         links: [{ label: ' Guides ', labelVi: ' Hướng dẫn ', href: ' /guides ' }],
       },
     ],
@@ -203,6 +219,7 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
     ctaLabelVi: 'Liên hệ',
     ctaLabels: { en: 'Contact', vi: 'Liên hệ' },
     ctaUrl: '/contact',
+    ctaOpenInSameTab: true,
   });
   assert.deepEqual(payload.footer.links, [
     { label: 'About', labelVi: 'Giới thiệu', labels: { en: 'About', vi: 'Giới thiệu' }, href: '/about' },
@@ -210,8 +227,18 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
   assert.equal(payload.footer.copyright, '© 2026');
   assert.equal(payload.footer.note, 'Note');
   assert.deepEqual(payload.navigation[0].links, [
-    { label: 'Guides', labelVi: 'Hướng dẫn', labels: { en: 'Guides', vi: 'Hướng dẫn' }, href: '/guides', links: [] },
+    {
+      label: 'Guides',
+      labelVi: 'Hướng dẫn',
+      labels: { en: 'Guides', vi: 'Hướng dẫn' },
+      href: '/guides',
+      openInSameTab: false,
+      visible: true,
+      links: [],
+    },
   ]);
+  assert.equal(payload.navigation[0].openInSameTab, true);
+  assert.equal(payload.navigation[0].visible, false);
   assert.deepEqual(payload.pages[0], {
     slug: 'about',
     title: 'About',

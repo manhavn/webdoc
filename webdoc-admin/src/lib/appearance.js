@@ -37,6 +37,7 @@ export const DEFAULT_APPEARANCE = {
     ctaLabelVi: '',
     ctaLabels: {},
     ctaUrl: '',
+    ctaOpenInSameTab: false,
   },
   footer: {
     show: true,
@@ -167,6 +168,8 @@ function normalizeNavLink(link) {
     labelVi,
     labels: withLegacyLabels(normalizeLabels(link.labels), label, labelVi),
     href: asString(link.href),
+    openInSameTab: asBool(link.openInSameTab, false),
+    visible: asBool(link.visible, true),
     links: Array.isArray(link.links)
       ? link.links.filter(isObject).map(normalizeNavLink)
       : [],
@@ -241,6 +244,10 @@ export function normalizeAppearance(value) {
         asString(header.ctaLabelVi, defaults.header.ctaLabelVi),
       ),
       ctaUrl: asString(header.ctaUrl, defaults.header.ctaUrl),
+      ctaOpenInSameTab: asBool(
+        header.ctaOpenInSameTab,
+        defaults.header.ctaOpenInSameTab,
+      ),
     },
     theme: {
       default: ['system', 'light', 'dark'].includes(source.theme?.default)
@@ -304,6 +311,8 @@ function cleanLink(link) {
 function cleanNavLink(link) {
   return {
     ...cleanLink(link),
+    openInSameTab: link.openInSameTab,
+    visible: link.visible,
     links: Array.isArray(link.links) ? link.links.map(cleanNavLink) : [],
   };
 }
@@ -345,6 +354,7 @@ export function buildAppearancePayload(value) {
         ]),
       ),
       ctaUrl: trim(normalized.header.ctaUrl),
+      ctaOpenInSameTab: normalized.header.ctaOpenInSameTab,
     },
     theme: {
       default: normalized.theme.default,
@@ -361,15 +371,7 @@ export function buildAppearancePayload(value) {
       links: normalized.footer.links.map(cleanLink),
       products: normalized.footer.products.map(cleanLink),
     },
-    navigation: normalized.navigation.map((item) => ({
-      label: trim(item.label),
-      labelVi: trim(item.labelVi),
-      labels: Object.fromEntries(
-        Object.entries(item.labels || {}).map(([code, text]) => [code, trim(text)]),
-      ),
-      href: trim(item.href),
-      links: item.links.map(cleanNavLink),
-    })),
+    navigation: normalized.navigation.map(cleanNavLink),
     pages: normalized.pages.map((page) => ({
       slug: trim(page.slug),
       title: trim(page.title),

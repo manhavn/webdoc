@@ -10,8 +10,8 @@ import { defaultAppearance, localizedLabel } from '../data/appearance'
 import { findFirstDocPath } from '../lib/docs'
 
 /* The admin app is a separate SPA mounted under /admin. A public-site Link
-   would route it through the docs catch-all, so admin URLs need a real page
-   load while staying in the same tab. */
+   would route it through the docs catch-all, so admin URLs always use a real
+   anchor; the configured tab preference controls whether it is same-tab. */
 function isAdminHref(href) {
   return /^\/admin(?:\/|$|[?#])/.test(href)
 }
@@ -20,22 +20,27 @@ function isInternal(href) {
   return href.startsWith('/') && !href.startsWith('//') && !isAdminHref(href)
 }
 
-function MenuLink({ href, children, className = 'VPLink link', ...rest }) {
+function MenuLink({
+  href,
+  children,
+  className = 'VPLink link',
+  openInSameTab = false,
+  ...rest
+}) {
   if (!href) return null
-  if (isInternal(href)) {
+  if (openInSameTab && isInternal(href)) {
     return (
       <Link className={className} to={href} {...rest}>
         {children}
       </Link>
     )
   }
-  const hardLink = href.startsWith('/') && !href.startsWith('//')
   return (
     <a
       className={className}
       href={href}
-      target={hardLink ? undefined : '_blank'}
-      rel={hardLink ? undefined : 'noreferrer'}
+      target={openInSameTab ? undefined : '_blank'}
+      rel={openInSameTab ? undefined : 'noopener noreferrer'}
       {...rest}
     >
       {children}
@@ -61,17 +66,25 @@ function childHref(parentHref, rawHref) {
 
 function buildMenuLinks(items, parentHref, keyPrefix, lang) {
   return (items || [])
+    .filter((link) => link?.visible !== false)
     .map((link, index) => {
       const href = childHref(parentHref, link.href)
       const label = localizedLabel(link, lang) || href
       const links = buildMenuLinks(link.links, href, `${keyPrefix}-${index}`, lang)
-      return { key: `${keyPrefix}-${index}`, label, href, links }
+      return {
+        key: `${keyPrefix}-${index}`,
+        label,
+        href,
+        openInSameTab: link.openInSameTab === true,
+        links,
+      }
     })
     .filter((link) => link.label && (link.href || link.links.length))
 }
 
 function customMenus(navigation, lang) {
   return navigation
+    .filter((item) => item?.visible !== false)
     .map((item, index) => {
       const href = String(item.href || '').trim()
       const label = localizedLabel(item, lang) || href
@@ -80,6 +93,7 @@ function customMenus(navigation, lang) {
         key: `custom-${index}-${href || links.length}`,
         label,
         href,
+        openInSameTab: item.openInSameTab === true,
         links,
       }
     })
@@ -91,7 +105,7 @@ function DesktopMenuLinks({ links, openSubmenus, onOpenSubmenu, onToggleSubmenu 
     if (link.links.length === 0) {
       return (
         <div className="VPMenuLink" data-v-8a9c8d2a="" data-v-abe4527c="" key={link.key}>
-          <MenuLink href={link.href} data-v-abe4527c="">
+          <MenuLink href={link.href} openInSameTab={link.openInSameTab} data-v-abe4527c="">
             <span data-v-abe4527c="">{link.label}</span>
           </MenuLink>
         </div>
@@ -110,6 +124,7 @@ function DesktopMenuLinks({ links, openSubmenus, onOpenSubmenu, onToggleSubmenu 
           {link.href ? (
             <MenuLink
               href={link.href}
+              openInSameTab={link.openInSameTab}
               className="VPLink link wd-nav-subtree-link"
               data-v-abe4527c=""
               onFocus={() => onOpenSubmenu(link.key)}
@@ -165,6 +180,7 @@ function MobileMenuLinks({ links, expanded, onToggle }) {
           {link.href ? (
             <MenuLink
               href={link.href}
+              openInSameTab={link.openInSameTab}
               className="wd-nav-mobile-link"
               data-v-ba9cadcd=""
             >
@@ -195,7 +211,7 @@ function MobileMenuLinks({ links, expanded, onToggle }) {
       </div>
     ) : (
       <div className="VPNavScreenMenuGroupLink" data-v-ba9cadcd="" key={link.key}>
-        <MenuLink href={link.href} data-v-ba9cadcd="">
+        <MenuLink href={link.href} openInSameTab={link.openInSameTab} data-v-ba9cadcd="">
           {link.label}
         </MenuLink>
       </div>
@@ -493,6 +509,7 @@ export default function NavBar() {
                           {menu.href ? (
                             <MenuLink
                               href={menu.href}
+                              openInSameTab={menu.openInSameTab}
                               data-v-09aac909=""
                               className="button VPNavBarMenuGroupLink"
                               aria-haspopup="true"
@@ -541,6 +558,7 @@ export default function NavBar() {
                         <MenuLink
                           key={menu.key}
                           href={menu.href}
+                          openInSameTab={menu.openInSameTab}
                           className="VPLink link VPNavBarMenuLink"
                           data-v-b70e7c48=""
                           data-v-1ca0b62c=""
@@ -552,6 +570,7 @@ export default function NavBar() {
                     {ctaLabel && ctaUrl && (
                       <MenuLink
                         href={ctaUrl}
+                        openInSameTab={header.ctaOpenInSameTab === true}
                         className="wd-nav-cta"
                         data-v-b70e7c48=""
                       >
@@ -609,6 +628,7 @@ export default function NavBar() {
                       <div className="VPNavScreenMenuGroupHead">
                         <MenuLink
                           href={menu.href}
+                          openInSameTab={menu.openInSameTab}
                           data-v-904235c3=""
                           className="button"
                         >
@@ -655,7 +675,11 @@ export default function NavBar() {
                     data-v-608a9fe7=""
                     key={menu.key}
                   >
-                    <MenuLink href={menu.href} data-v-608a9fe7="">
+                    <MenuLink
+                      href={menu.href}
+                      openInSameTab={menu.openInSameTab}
+                      data-v-608a9fe7=""
+                    >
                       {menu.label}
                     </MenuLink>
                   </div>
@@ -663,7 +687,11 @@ export default function NavBar() {
               )}
               {ctaLabel && ctaUrl && (
                 <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
-                  <MenuLink href={ctaUrl} className="wd-nav-cta wd-nav-cta--mobile">
+                  <MenuLink
+                    href={ctaUrl}
+                    openInSameTab={header.ctaOpenInSameTab === true}
+                    className="wd-nav-cta wd-nav-cta--mobile"
+                  >
                     {ctaLabel}
                   </MenuLink>
                 </div>

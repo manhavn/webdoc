@@ -36,7 +36,8 @@
     "ctaLabel": "",
     "ctaLabelVi": "",
     "ctaUrl": "",
-    "ctaLabels": {}
+    "ctaLabels": {},
+    "ctaOpenInSameTab": false
   },
   "footer": {
     "show": true,

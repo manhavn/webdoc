@@ -5,6 +5,22 @@ import { flattenDocs } from '../lib/docs'
 import { localizedLabel } from '../data/appearance'
 import { useI18n } from '../i18n/I18nContext'
 
+function collectNavigationLinks(items, lang, output = []) {
+  for (const item of items || []) {
+    if (item?.visible === false) continue
+    if (item.href) {
+      output.push({
+        path: item.href,
+        title: localizedLabel(item, lang),
+        isNavigation: true,
+        openInSameTab: item.openInSameTab === true,
+      })
+    }
+    collectNavigationLinks(item.links, lang, output)
+  }
+  return output
+}
+
 export default function SearchModal({ open, onClose }) {
   const [query, setQuery] = useState('')
   const inputRef = useRef(null)
@@ -13,16 +29,7 @@ export default function SearchModal({ open, onClose }) {
   const { t, lang } = useI18n()
   const docs = useMemo(() => flattenDocs(docsTree || []), [docsTree])
   const quickLinks = useMemo(() => {
-    const out = []
-    for (const item of appearance?.navigation || []) {
-      if (item.href) out.push({ path: item.href, title: localizedLabel(item, lang) })
-      for (const child of item.links || []) {
-        if (child.href) {
-          out.push({ path: child.href, title: localizedLabel(child, lang) })
-        }
-      }
-    }
-    return out
+    return collectNavigationLinks(appearance?.navigation || [], lang)
   }, [appearance, lang])
 
   useEffect(() => {
@@ -52,9 +59,13 @@ export default function SearchModal({ open, onClose }) {
 
   if (!open) return null
 
-  const go = (path) => {
+  const go = (item) => {
     onClose()
-    navigate(path)
+    if (item.isNavigation && !item.openInSameTab) {
+      window.open(item.path, '_blank', 'noopener,noreferrer')
+      return
+    }
+    navigate(item.path)
   }
 
   return (
@@ -74,7 +85,7 @@ export default function SearchModal({ open, onClose }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.placeholder')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && items[0]) go(items[0].path)
+              if (e.key === 'Enter' && items[0]) go(items[0])
             }}
           />
           <button type="button" className="wd-search-esc" onClick={onClose}>
@@ -93,7 +104,7 @@ export default function SearchModal({ open, onClose }) {
               type="button"
               key={item.path}
               className="wd-search-item"
-              onClick={() => go(item.path)}
+              onClick={() => go(item)}
             >
               <span className="wd-search-item-title">{item.title}</span>
               {item.caption && (

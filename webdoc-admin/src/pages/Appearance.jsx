@@ -325,8 +325,13 @@ function NavNodeEditor({
 }) {
   const index = path[path.length - 1];
   const links = Array.isArray(node.links) ? node.links : [];
+  const visible = node.visible !== false;
   return (
-    <div className={`editor-item${depth > 0 ? ' editor-item-nested' : ''}`}>
+    <div
+      className={`editor-item${depth > 0 ? ' editor-item-nested' : ''}${
+        visible ? '' : ' editor-item-hidden'
+      }`}
+    >
       <div className="editor-item-head">
         <span className="editor-item-title">
           {depth === 0
@@ -359,6 +364,17 @@ function NavNodeEditor({
         </div>
         <button
           type="button"
+          className="btn btn-ghost btn-sm nav-visibility-toggle"
+          aria-pressed={visible}
+          aria-label={t(visible ? 'appearance.navHideItem' : 'appearance.navShowItem')}
+          title={t(visible ? 'appearance.navHideItem' : 'appearance.navShowItem')}
+          onClick={() => onField(path, 'visible', !visible)}
+        >
+          <Icon name={visible ? 'eye' : 'eyeOff'} size={14} />
+          {t(visible ? 'appearance.navHideItem' : 'appearance.navShowItem')}
+        </button>
+        <button
+          type="button"
           className="btn btn-ghost btn-sm"
           onClick={() => onRemove(path)}
         >
@@ -386,6 +402,12 @@ function NavNodeEditor({
             spellCheck={false}
           />
         </label>
+        <Toggle
+          labelKey="appearance.navOpenInSameTab"
+          hintKey="appearance.navOpenInSameTabHint"
+          checked={node.openInSameTab === true}
+          onChange={(checked) => onField(path, 'openInSameTab', checked)}
+        />
       </div>
 
       <div className="nav-children">
@@ -689,7 +711,17 @@ export default function Appearance() {
   function addNavItem() {
     setForm((current) => ({
       ...current,
-      navigation: [...current.navigation, { label: '', labelVi: '', href: '', links: [] }],
+      navigation: [
+        ...current.navigation,
+        {
+          label: '',
+          labelVi: '',
+          href: '',
+          openInSameTab: false,
+          visible: true,
+          links: [],
+        },
+      ],
     }));
   }
 
@@ -707,7 +739,14 @@ export default function Appearance() {
         ...node,
         links: [
           ...(node.links || []),
-          { label: '', labelVi: '', href: '', links: [] },
+          {
+            label: '',
+            labelVi: '',
+            href: '',
+            openInSameTab: false,
+            visible: true,
+            links: [],
+          },
         ],
       })),
     }));
@@ -796,6 +835,8 @@ export default function Appearance() {
 
       const item = {
         ...docLinkFields(doc, localeCodes),
+        openInSameTab: false,
+        visible: true,
         links: [],
       };
       byHref.set(href, item);
@@ -1132,6 +1173,12 @@ export default function Appearance() {
                 spellCheck={false}
               />
             </label>
+            <Toggle
+              labelKey="appearance.headerCtaSameTab"
+              hintKey="appearance.headerCtaSameTabHint"
+              checked={form.header.ctaOpenInSameTab === true}
+              onChange={(checked) => update('header.ctaOpenInSameTab', checked)}
+            />
           </div>
         </section>
       </div>

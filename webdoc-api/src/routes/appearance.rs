@@ -246,6 +246,20 @@ fn string_field(object: &Map<String, Value>, key: &str, path: &str) -> Result<St
     }
 }
 
+/// Read a boolean field, using the supplied default when it is omitted.
+fn bool_field(
+    object: &Map<String, Value>,
+    key: &str,
+    path: &str,
+    default: bool,
+) -> Result<bool, String> {
+    match object.get(key) {
+        None => Ok(default),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(format!("{path}.{key} phải là true hoặc false.")),
+    }
+}
+
 fn normalize_link(item: &Value, index: usize, path: &str) -> Result<Value, String> {
     let item_path = format!("{path}[{index}]");
     let object = item_object(item, index, path)?;
@@ -274,6 +288,8 @@ fn normalize_nav_link(item: &Value, index: usize, path: &str) -> Result<Value, S
         "labelVi": string_field(object, "labelVi", &item_path)?,
         "labels": label_map(object, "labels", "label", "labelVi", &item_path)?,
         "href": string_field(object, "href", &item_path)?,
+        "openInSameTab": bool_field(object, "openInSameTab", &item_path, false)?,
+        "visible": bool_field(object, "visible", &item_path, true)?,
         "links": links,
     }))
 }
@@ -471,6 +487,7 @@ mod tests {
         assert_eq!(defaults["colors"]["primary"], "#0f766e");
         assert_eq!(defaults["colors"]["footerText"], "#d1fae5");
         assert_eq!(defaults["footer"]["background"], "");
+        assert_eq!(defaults["header"]["ctaOpenInSameTab"], false);
     }
 
     #[test]
@@ -487,6 +504,7 @@ mod tests {
         assert_eq!(value["header"]["show"], false);
         assert_eq!(value["header"]["sticky"], true);
         assert_eq!(value["header"]["showNavigation"], true);
+        assert_eq!(value["header"]["ctaOpenInSameTab"], false);
         assert!(value.get("unknown").is_none());
     }
 
@@ -505,6 +523,9 @@ mod tests {
         assert_eq!(value["footer"]["links"][0]["label"], "Docs");
         assert_eq!(value["footer"]["links"][0]["href"], "");
         assert_eq!(value["navigation"][0]["links"][0]["href"], "/docs");
+        assert_eq!(value["navigation"][0]["openInSameTab"], false);
+        assert_eq!(value["navigation"][0]["visible"], true);
+        assert_eq!(value["navigation"][0]["links"][0]["visible"], true);
         assert!(value["navigation"][0]["links"][0].get("extra").is_none());
         assert_eq!(value["pages"].as_array().unwrap().len(), 1);
         assert_eq!(value["pages"][0]["slug"], "home");
@@ -518,12 +539,17 @@ mod tests {
     #[test]
     fn navigation_children_can_be_nested() {
         let value = normalize_appearance(&json!({
+            "header": { "ctaOpenInSameTab": true },
             "navigation": [{
                 "label": "Docs",
                 "href": "/docs",
+                "openInSameTab": true,
+                "visible": false,
                 "links": [{
                     "label": "Admin",
                     "href": "/admin",
+                    "openInSameTab": true,
+                    "visible": false,
                     "links": [{
                         "label": "DOI",
                         "href": "/doi",
@@ -534,11 +560,25 @@ mod tests {
         }))
         .unwrap();
 
+        assert_eq!(value["header"]["ctaOpenInSameTab"], true);
+        assert_eq!(value["navigation"][0]["openInSameTab"], true);
+        assert_eq!(value["navigation"][0]["visible"], false);
+        assert_eq!(
+            value["navigation"][0]["links"][0]["openInSameTab"],
+            true
+        );
+        assert_eq!(value["navigation"][0]["links"][0]["visible"], false);
         let assign = &value["navigation"][0]["links"][0]["links"][0]["links"][0];
         assert_eq!(assign["href"], "/assign");
+        assert_eq!(assign["openInSameTab"], false);
+        assert_eq!(assign["visible"], true);
         assert_eq!(assign["links"].as_array().unwrap().len(), 0);
         assert!(normalize_appearance(&json!({
             "navigation": [{ "links": [{ "links": "invalid" }] }]
+        }))
+        .is_err());
+        assert!(normalize_appearance(&json!({
+            "navigation": [{ "visible": "hidden" }]
         }))
         .is_err());
     }

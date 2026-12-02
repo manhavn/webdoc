@@ -2577,6 +2577,15 @@ button {
   background: var(--panel);
 }
 
+.editor-item-hidden {
+  border-style: dashed;
+}
+
+.editor-item-hidden > .editor-item-head .editor-item-title,
+.nav-visibility-toggle[aria-pressed='false'] {
+  color: var(--muted);
+}
+
 .nav-children {
   display: flex;
   flex-direction: column;
