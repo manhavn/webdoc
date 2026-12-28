@@ -32,6 +32,8 @@
     "showSearch": true,
     "showLanguage": true,
     "showPrint": false,
+    "printStyle": "button",
+    "printKeepBackground": false,
     "background": "",
     "text": "",
     "ctaLabel": "Login",
@@ -40,7 +42,8 @@
     "ctaLabels": {
       "en": "Login",
       "vi": "Đăng nhập"
-    }
+    },
+    "ctaStyle": "button"
   },
   "footer": {
     "show": true,

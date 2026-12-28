@@ -44,9 +44,12 @@ test('normalizeAppearance fills defaults for partial and malformed documents', (
   assert.equal(normalized.header.showNavigation, true);
   assert.equal(normalized.header.showSearch, false);
   assert.equal(normalized.header.showPrint, false);
+  assert.equal(normalized.header.printStyle, 'button');
+  assert.equal(normalized.header.printKeepBackground, false);
   assert.equal(normalized.footer.show, false);
   assert.equal(normalized.header.ctaUrl, '');
   assert.equal(normalized.header.ctaOpenInSameTab, false);
+  assert.equal(normalized.header.ctaStyle, 'button');
 
   const disabledNav = normalizeAppearance({
     header: { showNavigation: false },
@@ -54,9 +57,18 @@ test('normalizeAppearance fills defaults for partial and malformed documents', (
   assert.equal(disabledNav.header.showNavigation, false);
 
   const enabledPrint = normalizeAppearance({
-    header: { showPrint: true },
+    header: { showPrint: true, printStyle: 'link', printKeepBackground: true, ctaStyle: 'link' },
   });
   assert.equal(enabledPrint.header.showPrint, true);
+  assert.equal(enabledPrint.header.printStyle, 'link');
+  assert.equal(enabledPrint.header.printKeepBackground, true);
+  assert.equal(enabledPrint.header.ctaStyle, 'link');
+
+  const invalidStyles = normalizeAppearance({
+    header: { printStyle: 'pill', ctaStyle: 'underline' },
+  });
+  assert.equal(invalidStyles.header.printStyle, 'button');
+  assert.equal(invalidStyles.header.ctaStyle, 'button');
 });
 
 test('navigation, footer links and pages are normalized and invalid entries dropped', () => {
@@ -161,12 +173,15 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
       showSearch: true,
       showLanguage: false,
       showPrint: true,
+      printStyle: 'link',
+      printKeepBackground: true,
       background: '',
       text: ' #111111 ',
       ctaLabel: ' Contact ',
       ctaLabelVi: ' Liên hệ ',
       ctaUrl: ' /contact ',
       ctaOpenInSameTab: true,
+      ctaStyle: 'link',
     },
     footer: {
       show: true,
@@ -221,6 +236,8 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
     showSearch: true,
     showLanguage: false,
     showPrint: true,
+    printStyle: 'link',
+    printKeepBackground: true,
     background: '',
     text: '#111111',
     ctaLabel: 'Contact',
@@ -228,6 +245,7 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
     ctaLabels: { en: 'Contact', vi: 'Liên hệ' },
     ctaUrl: '/contact',
     ctaOpenInSameTab: true,
+    ctaStyle: 'link',
   });
   assert.deepEqual(payload.footer.links, [
     { label: 'About', labelVi: 'Giới thiệu', labels: { en: 'About', vi: 'Giới thiệu' }, href: '/about' },

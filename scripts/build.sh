@@ -221,6 +221,62 @@ replace_outputs() {
     done
 }
 
+CARGO_ZIGBUILD_BIN=""
+
+zigbuild_supports_aarch64_errata() {
+    local bin="$1"
+    [[ -x "$bin" ]] || return 1
+    "$bin" zig cc -- -target aarch64-linux-gnu -mfix-cortex-a53-843419 --version >/dev/null 2>&1
+}
+
+find_working_cargo_zigbuild() {
+    local candidate
+    local mise_data="${MISE_DATA_DIR:-$HOME/.local/share/mise}"
+    local -a candidates=()
+
+    while IFS= read -r candidate; do
+        [[ -n "$candidate" ]] && candidates+=("$candidate")
+    done < <(type -ap cargo-zigbuild 2>/dev/null || true)
+
+    candidates+=(
+        "$mise_data"/installs/cargo-cargo-zigbuild/*/bin/cargo-zigbuild
+        "$mise_data"/installs/cargo-zigbuild/*/*/cargo-zigbuild
+    )
+
+    for candidate in "${candidates[@]}"; do
+        if zigbuild_supports_aarch64_errata "$candidate"; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+resolve_cargo_zigbuild() {
+    [[ -n "$CARGO_ZIGBUILD_BIN" ]] && return 0
+
+    ensure cargo-zigbuild
+    ensure zig
+
+    if CARGO_ZIGBUILD_BIN="$(find_working_cargo_zigbuild)"; then
+        return 0
+    fi
+
+    if install_mise; then
+        log "Upgrading cargo-zigbuild via mise for rustc >= 1.101 aarch64 linking"
+        if MISE_YES=1 "$MISE_BIN" use --global cargo:cargo-zigbuild@latest; then
+            activate_mise
+            if CARGO_ZIGBUILD_BIN="$(find_working_cargo_zigbuild)"; then
+                return 0
+            fi
+        fi
+    fi
+
+    CARGO_ZIGBUILD_BIN="$(command -v cargo-zigbuild)"
+    echo "Warning: $CARGO_ZIGBUILD_BIN does not handle -mfix-cortex-a53-843419 with current zig." >&2
+    echo "Install cargo-zigbuild >= 0.25 or zig >= 0.14 if aarch64 linking fails on rustc >= 1.101." >&2
+}
+
 build_target() {
     local target="$1"
     local binary
@@ -235,9 +291,8 @@ build_target() {
         binary="$API_DIR/target/release/webdoc"
     else
         ensure rustup
-        ensure cargo-zigbuild
-        ensure zig
-        log "Building release binary for $target (cargo-zigbuild)"
+        resolve_cargo_zigbuild
+        log "Building release binary for $target ($CARGO_ZIGBUILD_BIN)"
         rustup target add "$target"
         # rustc always passes `-Wl,-O1` to GNU-style linkers; zig's bundled LLD
         # reports it as deprecated and rustc surfaces that stderr as a
@@ -247,7 +302,7 @@ build_target() {
         local rustflags_var="CARGO_TARGET_$(printf '%s' "$target" | tr '[:lower:]-' '[:upper:]_')_RUSTFLAGS"
         local rustflags="${!rustflags_var:-}"
         env "$rustflags_var=${rustflags:+$rustflags }-Alinker_messages" \
-            cargo zigbuild --release --locked --manifest-path "$API_DIR/Cargo.toml" --target "$target"
+            "$CARGO_ZIGBUILD_BIN" zigbuild --release --locked --manifest-path "$API_DIR/Cargo.toml" --target "$target"
         binary="$API_DIR/target/$target/release/webdoc"
     fi
 

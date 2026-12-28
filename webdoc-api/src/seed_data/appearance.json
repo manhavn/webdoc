@@ -32,13 +32,16 @@
     "showSearch": true,
     "showLanguage": true,
     "showPrint": false,
+    "printStyle": "button",
+    "printKeepBackground": false,
     "background": "",
     "text": "",
     "ctaLabel": "",
     "ctaLabelVi": "",
     "ctaUrl": "",
     "ctaLabels": {},
-    "ctaOpenInSameTab": false
+    "ctaOpenInSameTab": false,
+    "ctaStyle": "button"
   },
   "footer": {
     "show": true,

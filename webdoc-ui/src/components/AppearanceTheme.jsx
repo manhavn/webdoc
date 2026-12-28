@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useContent } from '../lib/ContentContext'
 import { defaultAppearance } from '../data/appearance'
 import { useTheme } from '../theme/ThemeContext'
+import darkModeCss from '../styles/dark.css?raw'
 
 const STYLE_ID = 'wd-appearance'
 const FONT_LINK_ID = 'wd-appearance-fonts'
@@ -233,6 +234,7 @@ h1, h2, h3, h4, h5, h6,
 .VPNavBar .VPNavBarHamburger span,
 .VPNavBar .wd-lang-switch__btn,
 .VPNavScreenMenuLink > a,
+.VPNavScreenMenuLink > .wd-nav-print-link,
 .VPNavScreenMenuGroup .button .text,
 .VPNavScreen .wd-lang-switch__btn {
   color: ${headerText} !important;
@@ -242,6 +244,7 @@ h1, h2, h3, h4, h5, h6,
 .VPNavBar .VPFlyout .button:hover,
 .VPNavBar .VPNavBarTitle .title:hover,
 .VPNavScreenMenuLink > a:hover,
+.VPNavScreenMenuLink > .wd-nav-print-link:hover,
 .VPNavScreenMenuGroup .button:hover .text {
   color: ${headerText} !important;
   opacity: 0.78;
@@ -414,6 +417,38 @@ h1, h2, h3, h4, h5, h6,
 `
 }
 
+export function buildAppearanceStylesheet(
+  appearance = defaultAppearance,
+  theme = 'light',
+) {
+  const keepPrintBackground = appearance?.header?.printKeepBackground === true
+  const printColorAdjust = `
+@media print {
+  html,
+  body {
+    min-height: 100%;
+  }
+  html,
+  body,
+  body * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}`
+
+  if (theme === 'dark') {
+    if (keepPrintBackground) {
+      return `${darkModeCss}\n\n${buildAppearanceCss(appearance, 'dark')}\n\n@media print {\n  html,\n  html[data-theme='dark'] {\n    color-scheme: dark !important;\n  }\n  html,\n  body {\n    min-height: 100%;\n  }\n  html,\n  body,\n  body * {\n    -webkit-print-color-adjust: exact !important;\n    print-color-adjust: exact !important;\n  }\n}`
+    }
+    return `@media screen {\n${darkModeCss}\n\n${buildAppearanceCss(appearance, 'dark')}\n}\n\n@media print {\n  html,\n  html[data-theme='dark'] {\n    color-scheme: light !important;\n  }\n${buildAppearanceCss(appearance, 'light')}\n}`
+  }
+
+  if (keepPrintBackground) {
+    return `${buildAppearanceCss(appearance, theme)}\n${printColorAdjust}`
+  }
+  return buildAppearanceCss(appearance, theme)
+}
+
 function applyGoogleFonts(url) {
   const href = String(url == null ? '' : url).trim()
   const existing = document.getElementById(FONT_LINK_ID)
@@ -447,7 +482,7 @@ export default function AppearanceTheme() {
     // Before the payload arrives nothing is styled: the boot screen must not
     // wear the bundled sample palette.
     style.textContent = appearance
-      ? buildAppearanceCss(appearance, resolved)
+      ? buildAppearanceStylesheet(appearance, resolved)
       : ''
     applyGoogleFonts(appearance?.fonts?.googleFontsUrl)
   }, [appearance, resolved])

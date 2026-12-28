@@ -115,6 +115,17 @@ pub fn normalize_appearance(input: &Value) -> Result<Value, String> {
     )?;
     if let Some(header) = merged.get_mut("header").and_then(Value::as_object_mut) {
         header.insert("ctaLabels".to_string(), cta_labels);
+        for field in ["printStyle", "ctaStyle"] {
+            let valid = matches!(
+                header.get(field).and_then(Value::as_str),
+                Some("button" | "link")
+            );
+            if !valid {
+                return Err(format!(
+                    "appearance.header.{field} phải là \"button\" hoặc \"link\"."
+                ));
+            }
+        }
     }
     let mut merged = Value::Object(merged);
     ensure_homepage(&mut merged);
@@ -488,7 +499,10 @@ mod tests {
         assert_eq!(defaults["colors"]["footerText"], "#d1fae5");
         assert_eq!(defaults["footer"]["background"], "");
         assert_eq!(defaults["header"]["showPrint"], false);
+        assert_eq!(defaults["header"]["printStyle"], "button");
+        assert_eq!(defaults["header"]["printKeepBackground"], false);
         assert_eq!(defaults["header"]["ctaOpenInSameTab"], false);
+        assert_eq!(defaults["header"]["ctaStyle"], "button");
     }
 
     #[test]
@@ -506,7 +520,10 @@ mod tests {
         assert_eq!(value["header"]["sticky"], true);
         assert_eq!(value["header"]["showNavigation"], true);
         assert_eq!(value["header"]["showPrint"], false);
+        assert_eq!(value["header"]["printStyle"], "button");
+        assert_eq!(value["header"]["printKeepBackground"], false);
         assert_eq!(value["header"]["ctaOpenInSameTab"], false);
+        assert_eq!(value["header"]["ctaStyle"], "button");
         assert!(value.get("unknown").is_none());
     }
 
@@ -535,6 +552,9 @@ mod tests {
         assert!(normalize_appearance(&json!({ "colors": [] })).is_err());
         assert!(normalize_appearance(&json!({ "header": { "show": "yes" } })).is_err());
         assert!(normalize_appearance(&json!({ "header": { "showPrint": "yes" } })).is_err());
+        assert!(normalize_appearance(&json!({ "header": { "printStyle": "pill" } })).is_err());
+        assert!(normalize_appearance(&json!({ "header": { "printKeepBackground": "yes" } })).is_err());
+        assert!(normalize_appearance(&json!({ "header": { "ctaStyle": "pill" } })).is_err());
         assert!(normalize_appearance(&json!({ "pages": [{ "slug": "" }] })).is_err());
         assert!(normalize_appearance(&json!([])).is_err());
     }
@@ -542,7 +562,7 @@ mod tests {
     #[test]
     fn navigation_children_can_be_nested() {
         let value = normalize_appearance(&json!({
-            "header": { "ctaOpenInSameTab": true, "showPrint": true },
+            "header": { "ctaOpenInSameTab": true, "showPrint": true, "printStyle": "link", "printKeepBackground": true, "ctaStyle": "link" },
             "navigation": [{
                 "label": "Docs",
                 "href": "/docs",
@@ -565,6 +585,9 @@ mod tests {
 
         assert_eq!(value["header"]["ctaOpenInSameTab"], true);
         assert_eq!(value["header"]["showPrint"], true);
+        assert_eq!(value["header"]["printStyle"], "link");
+        assert_eq!(value["header"]["printKeepBackground"], true);
+        assert_eq!(value["header"]["ctaStyle"], "link");
         assert_eq!(value["navigation"][0]["openInSameTab"], true);
         assert_eq!(value["navigation"][0]["visible"], false);
         assert_eq!(

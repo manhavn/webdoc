@@ -32,6 +32,8 @@ export const defaultAppearance = {
     showSearch: true,
     showLanguage: true,
     showPrint: false,
+    printStyle: 'button',
+    printKeepBackground: false,
     background: '',
     text: '',
     ctaLabel: '',
@@ -39,6 +41,7 @@ export const defaultAppearance = {
     ctaLabels: {},
     ctaUrl: '',
     ctaOpenInSameTab: false,
+    ctaStyle: 'button',
   },
   footer: {
     show: true,
@@ -229,6 +232,15 @@ export function mergeAppearance(remote) {
         'showPrint',
         headerDefaults.showPrint,
       ),
+      printStyle:
+        source.header?.printStyle === 'link'
+          ? 'link'
+          : headerDefaults.printStyle,
+      printKeepBackground: readBoolean(
+        source.header,
+        'printKeepBackground',
+        headerDefaults.printKeepBackground,
+      ),
       background: readString(
         source.header,
         'background',
@@ -252,6 +264,8 @@ export function mergeAppearance(remote) {
         'ctaOpenInSameTab',
         headerDefaults.ctaOpenInSameTab,
       ),
+      ctaStyle:
+        source.header?.ctaStyle === 'link' ? 'link' : headerDefaults.ctaStyle,
     },
     theme: {
       default:

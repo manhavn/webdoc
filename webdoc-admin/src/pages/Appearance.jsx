@@ -1136,6 +1136,24 @@ export default function Appearance() {
               onChange={(checked) => update('header.showPrint', checked)}
             />
           </div>
+          {form.header.showPrint === true && (
+            <label className="field">
+              <span>{t('appearance.headerPrintStyle')}</span>
+              <select
+                value={form.header.printStyle || 'button'}
+                onChange={(event) => update('header.printStyle', event.target.value)}
+              >
+                <option value="button">{t('appearance.headerActionStyleButton')}</option>
+                <option value="link">{t('appearance.headerActionStyleLink')}</option>
+              </select>
+            </label>
+          )}
+          <Toggle
+            labelKey="appearance.headerPrintKeepBackground"
+            hintKey="appearance.headerPrintKeepBackgroundHint"
+            checked={form.header.printKeepBackground === true}
+            onChange={(checked) => update('header.printKeepBackground', checked)}
+          />
         </section>
 
         <section className="panel form-stack">
@@ -1177,6 +1195,16 @@ export default function Appearance() {
                 onChange={(event) => update('header.ctaUrl', event.target.value)}
                 spellCheck={false}
               />
+            </label>
+            <label className="field">
+              <span>{t('appearance.headerCtaStyle')}</span>
+              <select
+                value={form.header.ctaStyle || 'button'}
+                onChange={(event) => update('header.ctaStyle', event.target.value)}
+              >
+                <option value="button">{t('appearance.headerActionStyleButton')}</option>
+                <option value="link">{t('appearance.headerActionStyleLink')}</option>
+              </select>
             </label>
             <Toggle
               labelKey="appearance.headerCtaSameTab"

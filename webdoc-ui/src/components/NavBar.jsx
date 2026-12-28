@@ -265,6 +265,8 @@ export default function NavBar() {
   const showSearch = header.showSearch !== false
   const showLanguage = header.showLanguage !== false
   const showPrint = header.showPrint === true
+  const printIsLink = header.printStyle === 'link'
+  const ctaIsLink = header.ctaStyle === 'link'
   const rawPrintLabel = t('nav.print')
   const printLabel =
     rawPrintLabel && rawPrintLabel !== 'nav.print'
@@ -597,28 +599,47 @@ export default function NavBar() {
                         </MenuLink>
                       ),
                     )}
-                    {ctaLabel && ctaUrl && (
-                      <MenuLink
-                        href={ctaUrl}
-                        openInSameTab={header.ctaOpenInSameTab === true}
-                        className="wd-nav-cta"
-                        data-v-b70e7c48=""
-                      >
-                        {ctaLabel}
-                      </MenuLink>
-                    )}
                     {showPrint && (
                       <button
                         type="button"
-                        className="wd-nav-cta wd-nav-print"
+                        className={
+                          printIsLink
+                            ? 'VPLink link VPNavBarMenuLink wd-nav-print-link'
+                            : 'wd-nav-cta wd-nav-print'
+                        }
                         data-v-b70e7c48=""
+                        data-v-1ca0b62c={printIsLink ? '' : undefined}
                         aria-label={printLabel}
                         title={printLabel}
                         onClick={handlePrint}
                       >
                         <PrintIcon />
-                        <span>{printLabel}</span>
+                        <span data-v-1ca0b62c={printIsLink ? '' : undefined}>
+                          {printLabel}
+                        </span>
                       </button>
+                    )}
+                    {ctaLabel && ctaUrl && (
+                      ctaIsLink ? (
+                        <MenuLink
+                          href={ctaUrl}
+                          openInSameTab={header.ctaOpenInSameTab === true}
+                          className="VPLink link VPNavBarMenuLink"
+                          data-v-b70e7c48=""
+                          data-v-1ca0b62c=""
+                        >
+                          <span data-v-1ca0b62c="">{ctaLabel}</span>
+                        </MenuLink>
+                      ) : (
+                        <MenuLink
+                          href={ctaUrl}
+                          openInSameTab={header.ctaOpenInSameTab === true}
+                          className="wd-nav-cta"
+                          data-v-b70e7c48=""
+                        >
+                          {ctaLabel}
+                        </MenuLink>
+                      )
                     )}
                     </nav>
                   )}
@@ -728,30 +749,80 @@ export default function NavBar() {
                   </div>
                 ),
               )}
-              {((ctaLabel && ctaUrl) || showPrint) && (
-                <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
-                  {ctaLabel && ctaUrl && (
-                    <MenuLink
-                      href={ctaUrl}
-                      openInSameTab={header.ctaOpenInSameTab === true}
-                      className="wd-nav-cta wd-nav-cta--mobile"
-                    >
-                      {ctaLabel}
-                    </MenuLink>
-                  )}
-                  {showPrint && (
-                    <button
-                      type="button"
-                      className="wd-nav-cta wd-nav-print wd-nav-cta--mobile"
-                      aria-label={printLabel}
-                      title={printLabel}
-                      onClick={handleMobilePrint}
-                    >
-                      <PrintIcon />
-                      <span>{printLabel}</span>
-                    </button>
-                  )}
+              {showPrint && printIsLink && (
+                <div className="VPNavScreenMenuLink" data-v-608a9fe7="">
+                  <button
+                    type="button"
+                    className="wd-nav-print-link wd-nav-print-link--mobile"
+                    aria-label={printLabel}
+                    title={printLabel}
+                    onClick={handleMobilePrint}
+                  >
+                    <PrintIcon />
+                    <span>{printLabel}</span>
+                  </button>
                 </div>
+              )}
+              {showPrint && !printIsLink && ctaLabel && ctaUrl && !ctaIsLink ? (
+                <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
+                  <button
+                    type="button"
+                    className="wd-nav-cta wd-nav-print wd-nav-cta--mobile"
+                    aria-label={printLabel}
+                    title={printLabel}
+                    onClick={handleMobilePrint}
+                  >
+                    <PrintIcon />
+                    <span>{printLabel}</span>
+                  </button>
+                  <MenuLink
+                    href={ctaUrl}
+                    openInSameTab={header.ctaOpenInSameTab === true}
+                    className="wd-nav-cta wd-nav-cta--mobile"
+                  >
+                    {ctaLabel}
+                  </MenuLink>
+                </div>
+              ) : (
+                <>
+                  {showPrint && !printIsLink && (
+                    <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
+                      <button
+                        type="button"
+                        className="wd-nav-cta wd-nav-print wd-nav-cta--mobile"
+                        aria-label={printLabel}
+                        title={printLabel}
+                        onClick={handleMobilePrint}
+                      >
+                        <PrintIcon />
+                        <span>{printLabel}</span>
+                      </button>
+                    </div>
+                  )}
+                  {ctaLabel && ctaUrl && (
+                    ctaIsLink ? (
+                      <div className="VPNavScreenMenuLink" data-v-608a9fe7="">
+                        <MenuLink
+                          href={ctaUrl}
+                          openInSameTab={header.ctaOpenInSameTab === true}
+                          data-v-608a9fe7=""
+                        >
+                          {ctaLabel}
+                        </MenuLink>
+                      </div>
+                    ) : (
+                      <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
+                        <MenuLink
+                          href={ctaUrl}
+                          openInSameTab={header.ctaOpenInSameTab === true}
+                          className="wd-nav-cta wd-nav-cta--mobile"
+                        >
+                          {ctaLabel}
+                        </MenuLink>
+                      </div>
+                    )
+                  )}
+                </>
               )}
               <ThemeSwitch className="wd-theme-switch--mobile" />
               {showLanguage && (

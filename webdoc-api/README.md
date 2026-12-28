@@ -456,8 +456,8 @@ carry a strong `ETag` and honour `If-None-Match` (`304`).
   },
   "background": { "image": "", "color": "#ffffff", "overlay": 1, "fixed": false },
   "header": {
-    "show": true, "sticky": true, "showNavigation": true, "showSearch": true, "showLanguage": true, "showPrint": false,
-    "background": "", "text": "", "ctaLabel": "", "ctaLabelVi": "", "ctaUrl": ""
+    "show": true, "sticky": true, "showNavigation": true, "showSearch": true, "showLanguage": true, "showPrint": false, "printStyle": "button", "printKeepBackground": false,
+    "background": "", "text": "", "ctaLabel": "", "ctaLabelVi": "", "ctaUrl": "", "ctaStyle": "button"
   },
   "footer": {
     "show": true, "background": "", "text": "", "copyright": "", "note": "",

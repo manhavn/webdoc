@@ -32,6 +32,8 @@ export const DEFAULT_APPEARANCE = {
     showSearch: true,
     showLanguage: true,
     showPrint: false,
+    printStyle: 'button',
+    printKeepBackground: false,
     background: '',
     text: '',
     ctaLabel: '',
@@ -39,6 +41,7 @@ export const DEFAULT_APPEARANCE = {
     ctaLabels: {},
     ctaUrl: '',
     ctaOpenInSameTab: false,
+    ctaStyle: 'button',
   },
   footer: {
     show: true,
@@ -236,6 +239,11 @@ export function normalizeAppearance(value) {
       showSearch: asBool(header.showSearch, defaults.header.showSearch),
       showLanguage: asBool(header.showLanguage, defaults.header.showLanguage),
       showPrint: asBool(header.showPrint, defaults.header.showPrint),
+      printStyle: header.printStyle === 'link' ? 'link' : defaults.header.printStyle,
+      printKeepBackground: asBool(
+        header.printKeepBackground,
+        defaults.header.printKeepBackground,
+      ),
       background: asString(header.background, defaults.header.background),
       text: asString(header.text, defaults.header.text),
       ctaLabel: asString(header.ctaLabel, defaults.header.ctaLabel),
@@ -250,6 +258,7 @@ export function normalizeAppearance(value) {
         header.ctaOpenInSameTab,
         defaults.header.ctaOpenInSameTab,
       ),
+      ctaStyle: header.ctaStyle === 'link' ? 'link' : defaults.header.ctaStyle,
     },
     theme: {
       default: ['system', 'light', 'dark'].includes(source.theme?.default)
@@ -346,6 +355,8 @@ export function buildAppearancePayload(value) {
       showSearch: normalized.header.showSearch,
       showLanguage: normalized.header.showLanguage,
       showPrint: normalized.header.showPrint,
+      printStyle: normalized.header.printStyle,
+      printKeepBackground: normalized.header.printKeepBackground,
       background: trim(normalized.header.background),
       text: trim(normalized.header.text),
       ctaLabel: trim(normalized.header.ctaLabel),
@@ -358,6 +369,7 @@ export function buildAppearancePayload(value) {
       ),
       ctaUrl: trim(normalized.header.ctaUrl),
       ctaOpenInSameTab: normalized.header.ctaOpenInSameTab,
+      ctaStyle: normalized.header.ctaStyle,
     },
     theme: {
       default: normalized.theme.default,
