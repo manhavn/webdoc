@@ -1130,6 +1130,11 @@ export default function Appearance() {
               checked={form.header.showLanguage}
               onChange={(checked) => update('header.showLanguage', checked)}
             />
+            <Toggle
+              labelKey="appearance.headerShowPrint"
+              checked={form.header.showPrint === true}
+              onChange={(checked) => update('header.showPrint', checked)}
+            />
           </div>
         </section>
 

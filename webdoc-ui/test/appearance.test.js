@@ -13,6 +13,7 @@ test('legacy appearance navigation defaults to visible and opens in a new tab', 
     ],
   })
 
+  assert.equal(appearance.header.showPrint, false)
   assert.equal(appearance.header.ctaOpenInSameTab, false)
   assert.equal(appearance.navigation[0].visible, true)
   assert.equal(appearance.navigation[0].openInSameTab, false)
@@ -22,7 +23,7 @@ test('legacy appearance navigation defaults to visible and opens in a new tab', 
 
 test('appearance navigation preserves visibility and same-tab options recursively', () => {
   const appearance = mergeAppearance({
-    header: { ctaOpenInSameTab: true },
+    header: { showPrint: true, ctaOpenInSameTab: true },
     navigation: [
       {
         label: 'Docs',
@@ -41,6 +42,7 @@ test('appearance navigation preserves visibility and same-tab options recursivel
     ],
   })
 
+  assert.equal(appearance.header.showPrint, true)
   assert.equal(appearance.header.ctaOpenInSameTab, true)
   assert.equal(appearance.navigation[0].visible, false)
   assert.equal(appearance.navigation[0].openInSameTab, true)

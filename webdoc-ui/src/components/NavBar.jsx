@@ -219,6 +219,16 @@ function MobileMenuLinks({ links, expanded, onToggle }) {
   )
 }
 
+function PrintIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 9V3h12v6" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="7" rx="1" />
+    </svg>
+  )
+}
+
 export default function NavBar() {
   const [openMenu, setOpenMenu] = useState(null)
   const openMenuRef = useRef(openMenu)
@@ -254,6 +264,14 @@ export default function NavBar() {
   const showNavigation = header.showNavigation !== false
   const showSearch = header.showSearch !== false
   const showLanguage = header.showLanguage !== false
+  const showPrint = header.showPrint === true
+  const rawPrintLabel = t('nav.print')
+  const printLabel =
+    rawPrintLabel && rawPrintLabel !== 'nav.print'
+      ? rawPrintLabel
+      : lang === 'vi'
+        ? 'In tài liệu'
+        : 'Print'
   const ctaLabel = String(
     localizedLabel(
       {
@@ -343,6 +361,18 @@ export default function NavBar() {
 
   const toggleMobileSub = useCallback((key) => {
     setMobileSub((prev) => ({ ...prev, [key]: !prev[key] }))
+  }, [])
+
+  const handlePrint = useCallback(() => {
+    setOpenMenu(null)
+    setSearchOpen(false)
+    window.print()
+  }, [])
+
+  const handleMobilePrint = useCallback(() => {
+    document.body.style.overflow = ''
+    setMobileOpen(false)
+    window.setTimeout(() => window.print(), 0)
   }, [])
 
   useEffect(() => {
@@ -488,7 +518,7 @@ export default function NavBar() {
                       </div>
                     </div>
                   )}
-                  {(menus.length > 0 || (ctaLabel && ctaUrl)) && (
+                  {(menus.length > 0 || (ctaLabel && ctaUrl) || showPrint) && (
                     <nav
                       aria-labelledby="main-nav-aria-label"
                       className="VPNavBarMenu menu" data-v-99773bcd="" data-v-b70e7c48=""
@@ -576,6 +606,19 @@ export default function NavBar() {
                       >
                         {ctaLabel}
                       </MenuLink>
+                    )}
+                    {showPrint && (
+                      <button
+                        type="button"
+                        className="wd-nav-cta wd-nav-print"
+                        data-v-b70e7c48=""
+                        aria-label={printLabel}
+                        title={printLabel}
+                        onClick={handlePrint}
+                      >
+                        <PrintIcon />
+                        <span>{printLabel}</span>
+                      </button>
                     )}
                     </nav>
                   )}
@@ -685,15 +728,29 @@ export default function NavBar() {
                   </div>
                 ),
               )}
-              {ctaLabel && ctaUrl && (
+              {((ctaLabel && ctaUrl) || showPrint) && (
                 <div className="VPNavScreenMenuLink wd-nav-cta-row" data-v-608a9fe7="">
-                  <MenuLink
-                    href={ctaUrl}
-                    openInSameTab={header.ctaOpenInSameTab === true}
-                    className="wd-nav-cta wd-nav-cta--mobile"
-                  >
-                    {ctaLabel}
-                  </MenuLink>
+                  {ctaLabel && ctaUrl && (
+                    <MenuLink
+                      href={ctaUrl}
+                      openInSameTab={header.ctaOpenInSameTab === true}
+                      className="wd-nav-cta wd-nav-cta--mobile"
+                    >
+                      {ctaLabel}
+                    </MenuLink>
+                  )}
+                  {showPrint && (
+                    <button
+                      type="button"
+                      className="wd-nav-cta wd-nav-print wd-nav-cta--mobile"
+                      aria-label={printLabel}
+                      title={printLabel}
+                      onClick={handleMobilePrint}
+                    >
+                      <PrintIcon />
+                      <span>{printLabel}</span>
+                    </button>
+                  )}
                 </div>
               )}
               <ThemeSwitch className="wd-theme-switch--mobile" />

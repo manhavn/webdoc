@@ -31,6 +31,7 @@ export const defaultAppearance = {
     showNavigation: true,
     showSearch: true,
     showLanguage: true,
+    showPrint: false,
     background: '',
     text: '',
     ctaLabel: '',
@@ -222,6 +223,11 @@ export function mergeAppearance(remote) {
         source.header,
         'showLanguage',
         headerDefaults.showLanguage,
+      ),
+      showPrint: readBoolean(
+        source.header,
+        'showPrint',
+        headerDefaults.showPrint,
       ),
       background: readString(
         source.header,

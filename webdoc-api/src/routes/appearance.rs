@@ -487,6 +487,7 @@ mod tests {
         assert_eq!(defaults["colors"]["primary"], "#0f766e");
         assert_eq!(defaults["colors"]["footerText"], "#d1fae5");
         assert_eq!(defaults["footer"]["background"], "");
+        assert_eq!(defaults["header"]["showPrint"], false);
         assert_eq!(defaults["header"]["ctaOpenInSameTab"], false);
     }
 
@@ -504,6 +505,7 @@ mod tests {
         assert_eq!(value["header"]["show"], false);
         assert_eq!(value["header"]["sticky"], true);
         assert_eq!(value["header"]["showNavigation"], true);
+        assert_eq!(value["header"]["showPrint"], false);
         assert_eq!(value["header"]["ctaOpenInSameTab"], false);
         assert!(value.get("unknown").is_none());
     }
@@ -532,6 +534,7 @@ mod tests {
 
         assert!(normalize_appearance(&json!({ "colors": [] })).is_err());
         assert!(normalize_appearance(&json!({ "header": { "show": "yes" } })).is_err());
+        assert!(normalize_appearance(&json!({ "header": { "showPrint": "yes" } })).is_err());
         assert!(normalize_appearance(&json!({ "pages": [{ "slug": "" }] })).is_err());
         assert!(normalize_appearance(&json!([])).is_err());
     }
@@ -539,7 +542,7 @@ mod tests {
     #[test]
     fn navigation_children_can_be_nested() {
         let value = normalize_appearance(&json!({
-            "header": { "ctaOpenInSameTab": true },
+            "header": { "ctaOpenInSameTab": true, "showPrint": true },
             "navigation": [{
                 "label": "Docs",
                 "href": "/docs",
@@ -561,6 +564,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(value["header"]["ctaOpenInSameTab"], true);
+        assert_eq!(value["header"]["showPrint"], true);
         assert_eq!(value["navigation"][0]["openInSameTab"], true);
         assert_eq!(value["navigation"][0]["visible"], false);
         assert_eq!(

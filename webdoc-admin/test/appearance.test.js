@@ -43,6 +43,7 @@ test('normalizeAppearance fills defaults for partial and malformed documents', (
   assert.equal(normalized.header.sticky, false);
   assert.equal(normalized.header.showNavigation, true);
   assert.equal(normalized.header.showSearch, false);
+  assert.equal(normalized.header.showPrint, false);
   assert.equal(normalized.footer.show, false);
   assert.equal(normalized.header.ctaUrl, '');
   assert.equal(normalized.header.ctaOpenInSameTab, false);
@@ -51,6 +52,11 @@ test('normalizeAppearance fills defaults for partial and malformed documents', (
     header: { showNavigation: false },
   });
   assert.equal(disabledNav.header.showNavigation, false);
+
+  const enabledPrint = normalizeAppearance({
+    header: { showPrint: true },
+  });
+  assert.equal(enabledPrint.header.showPrint, true);
 });
 
 test('navigation, footer links and pages are normalized and invalid entries dropped', () => {
@@ -154,6 +160,7 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
       sticky: false,
       showSearch: true,
       showLanguage: false,
+      showPrint: true,
       background: '',
       text: ' #111111 ',
       ctaLabel: ' Contact ',
@@ -213,6 +220,7 @@ test('buildAppearancePayload returns the exact PUT payload and trims text fields
     showNavigation: true,
     showSearch: true,
     showLanguage: false,
+    showPrint: true,
     background: '',
     text: '#111111',
     ctaLabel: 'Contact',
